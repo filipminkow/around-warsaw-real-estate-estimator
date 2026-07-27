@@ -1,0 +1,52 @@
+import random
+
+# Function that returns whether temperature is optimal for server or not
+temperature_too_hot = 0
+temperature_too_cold = 0
+temperature_optimal = 0
+
+
+def check_server_temperature(temperature):
+    if temperature >= 80:
+        return "Warning: Too Hot!"
+    elif 50 <= temperature < 80:
+        return "Status: Optimal."
+    else:
+        return "Warning: Too Cold!"
+
+
+# Simulationiously ask for server temperature
+# while True:
+# user_response = input("Enter current server temperature: ")
+# numerical_temperature = int(user_response)
+# print(check_server_temperature(numerical_temperature))
+
+# Get a sample of server temperature and check what they were and if they were okay
+sample_size = 10
+rendered_server_temperature = []
+for i in range(sample_size):
+    rendered_server_temperature.append(random.randint(0, 145))
+    if rendered_server_temperature[i] >= 140:
+        # Closes the program if temperature is too dangerous
+        print("The temperature is:", rendered_server_temperature[i])
+        print("CRITICAL ERROR: SYSTEM SHUTDOWN")
+        exit()
+    else:
+        print("The temperature is:", rendered_server_temperature[i])
+        print(check_server_temperature(rendered_server_temperature[i]))
+    # Create a variable just to not call it a couple of times
+    status = check_server_temperature(rendered_server_temperature[i])
+    # Count how many critical alerts and optimal alerts there are.
+    if status == "Warning: Too Hot!":
+        temperature_too_hot += 1
+    elif status == "Warning: Too Cold!":
+        temperature_too_cold += 1
+    else:
+        temperature_optimal += 1
+# Get average server temperature and total alerts
+print(
+    "The average server temperature is:", sum(rendered_server_temperature) / sample_size
+)
+print("Total too cold alerts detected:", temperature_too_cold)
+print("Total too hot alerts detected:", temperature_too_hot)
+print("Total optimal alerts detected:", temperature_optimal)
