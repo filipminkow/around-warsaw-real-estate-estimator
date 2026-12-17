@@ -1,0 +1,4 @@
+my_env/
+_archive/
+__pycache__/
+.DS_Store
