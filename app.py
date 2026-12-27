@@ -4,24 +4,24 @@ import joblib
 import shap
 import matplotlib.pyplot as plt
 
-# 1. Wczytujemy gotowy potok z dysku
+# Loading ready pipeline from disk
 pipeline = joblib.load('pipeline_mieszkania.pkl')
 
 preprocessor = pipeline.named_steps['preprocessor']
 model = pipeline.named_steps['model']
 
-# 2. Konfiguracja nagłówka strony
+# Configurating headline
 st.title("Warsaw Real Estate Estimator")
 st.write("Wprowadź parametry mieszkania wokół Warszawy, aby oszacować jego cenę.")
 
-# 3. Panel boczny lub główny z suwakami dla użytkownika
+# Main panel with sliders for user
 miasto = st.selectbox("Miejscowość:", ['Blonie', 'Grodzisk Mazowiecki', 'Minsk Mazowiecki', 'Piaseczno', 'Pruszkow'])
 metraz = st.slider("Metraż (m²):", min_value=35.0, max_value=100.0, value=35.0, step=0.5)
 pokoje = st.slider("Liczba pokoi:", min_value=1, max_value=4, value=1, step=1)
 wiek_budynku = st.slider("Wiek budynku (lata):", min_value=0, max_value=50, value=0, step=1)
 odleglosc_pkp = st.slider("Odległość od stacji PKP (km):", min_value=0.1, max_value=5.0, value=0.1, step=0.1)
 
-
+# Creating final button that calculates the price
 if st.button("Oblicz szacowaną cenę"):
     dane_wejsciowe = pd.DataFrame([{'metraz': metraz,'pokoje': pokoje,'wiek_budynku': wiek_budynku,'odleglosc_pkp_km': odleglosc_pkp,'miasto': miasto,}])
     cena = pipeline.predict(dane_wejsciowe)[0]
@@ -37,10 +37,10 @@ if st.button("Oblicz szacowaną cenę"):
     explainer = shap.TreeExplainer(model)
     shap_values = explainer(dane_przetworzone)
 
-    # Przypisujemy czytelne nazwy kolumn, żeby na wykresie nie było "Feature 0, Feature 1"
+    # Assigning clear column names
     shap_values.feature_names = nazwy_cech
 
-    # Rysujemy wykres w Matplotlib i wrzucamy na stronę Streamlit
+    # Creating shap values plot for the user to see which features result in such price 
     fig, ax = plt.subplots()
     shap.plots.waterfall(shap_values[0], show=False)
     st.pyplot(fig)
